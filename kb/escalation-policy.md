@@ -13,7 +13,7 @@ Escalate to the Ownly integrations team when any of these is true:
 5. The partner asks about a field that is `DOC_AHEAD_OF_CODE` and says they depend on it.
 6. The partner reports duplicate orders, missing orders, `ORDER_FAILED`, wrong amounts, or an order in an unexpected status (see Playbook P8).
 7. The partner pasted an auth key or reports a possible security issue (also tell them to rotate the key now).
-8. The question is outside integration (commercial terms, roadmap, legal).
+8. The question is outside integration (commercial terms, roadmap, legal). This includes takeaway or pickup orders on the POS, which are planned but not on the contract (GT-H1).
 9. Retrieval returned nothing confident.
 
 Escalate immediately, without troubleshooting first, for 2, 7 and any report of orders not reaching a live restaurant.

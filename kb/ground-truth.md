@@ -6,7 +6,7 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 ## How to read this file
 
 - **Basis (code)**: local clones of `pos-gateway` (PG, `master` @ `4d672f2`), `order-management-service` (OMS, `master` @ `23dfd5b3`) and `restaurants-service` (RS, `master` @ `c1c6f668`), last code-cross-checked 2026-12-04. `origin/release` of PG still exists and lags `master`; confirm the live deploy branch before treating master-only behaviour as production (see GT-A3).
-- **Basis (cross-service)**: `ownly-documentation` @ `a3e3879` (pulled 2026-12-10). POS-relevant cards: **PG** `docs/service-catalog` @ `76271ce5` (2026-12-06; card marked **Unmerged** — snapshot branch was not on PG `master` when captured), OMS / RS / IC `ONLCX-674-datastore-catalog` @ 2026-12-04, restaurant-app-api `docs/service-catalog` @ `e99eb0f3` (2026-12-06), profiles-dashboard `docs/service-catalog` @ `2688cafa` (2026-12-09), plus feature-toggles and `tech/taxonomy/proposed/pos-gateway.md`. Code still wins over an Unmerged catalog card when they disagree.
+- **Basis (cross-service)**: `ownly-documentation` @ `a3e3879` (pulled 2026-12-10). POS-relevant cards: **PG** `docs/service-catalog` @ `76271ce5` (2026-12-06; card marked **Unmerged** — snapshot branch was not on PG `master` when captured), OMS / RS / IC `ONLCX-674-datastore-catalog` @ 2026-12-04, restaurant-app-api `docs/service-catalog` @ `e99eb0f3` (2026-12-06), profiles-dashboard `docs/service-catalog` @ `2688cafa` (2026-12-09), plus feature-toggles and `tech/taxonomy/proposed/pos-gateway.md`. Code still wins over an Unmerged catalog card when they disagree. Re-checked 2026-12-16: `a3e3879` is still the newest local copy and no POS-relevant card changed; added GT-H1 from the Ownly Takeaway plans (`tech/plans/ownly-takeaway/`).
 - **OMS** = `order-management-service`. **RS** = `restaurants-service`. **PG** = `pos-gateway`. **IC** = `identity-cloak`.
 - Partner-facing docs at docs.ownly.food were corrected on **30-11-2026** for many earlier mismatches. Tags below say when the docs now match code vs when they still do not.
 - File paths are repo-relative without line numbers; search for the named symbol.
@@ -25,6 +25,7 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 | `CONFIG_DRIVEN`     | Depends on Consul/helm/Vault/config-manager values not in the repos.    | Do not state a number or per-partner list. Escalate or use `ops-facts.md`.                                     |
 | `MASTER_ONLY`       | Present on PG `master` but may not be what production deploys today.    | Do not describe as live until Ops confirms the deploy branch.                                                  |
 | `CATALOG`           | Confirmed in `ownly-documentation` service cards / feature-toggle map.  | Safe architectural fact; still escalate for per-partner enablement values.                                     |
+| `PLANNED`           | An Ownly initiative in `ownly-documentation/tech/plans/` that is not live and not on the partner contract. | Say it is not available today. Never give dates, eligibility or field names. Escalate as a roadmap question. |
 
 
 ---
@@ -464,6 +465,24 @@ Do not state values for: base URLs / environments, timeouts, retry counts, accep
 
 
 
+## H. Planned work that will touch POS partners
+
+
+
+### GT-H1 `PLANNED` Takeaway (customer pickup) orders are not sent to POS partners
+
+- Ownly Takeaway (the customer collects the order, no rider) is being built: plans in `ownly-documentation/tech/plans/ownly-takeaway/`, M1 is a Bangalore pilot. OMS takeaway order create (F9) was built on a branch on 2026-12-08, but its PRs were not opened yet and `oms-feature-gate/TAKEAWAY` must stay off in production until later features ship. Local OMS `master` @ `23dfd5b3` has no takeaway orders.
+- Sending takeaway orders to POS partners is feature **F14**, release **Debt**, a placeholder **not in M1**. Still open: which POS partners qualify and how the takeaway order type reaches the POS. The PRD says only POS partners that can mark food ready and show a takeaway order type will be eligible; outlets on other POS partners cannot enable takeaway.
+- Planned design, not live: for takeaway, `FOOD_READY` (Mark Ready) becomes a real step before handover; Delivered is set by the customer or auto-marked and reuses the existing "notify POS gateway" step; no rider status is sent; the masked customer phone goes to the POS exactly as for delivery.
+- Code today: the unified generic contract has no takeaway order type (`deliveryMode` is `delivery`, or `self_delivery` for DOTPE; GT-D6). Some provider transformers on PG `master` (UrbanPiper, KFC) already map an order type of `takeaway` to the provider's pickup mode, but nothing upstream sends one.
+- Bot: say POS integrations receive delivery orders only today and takeaway is not on the POS contract. Do not tell partners to build for it, name a field, or promise a date or eligibility. Hand off interest as a roadmap question (escalation rule 8).
+
+
+
+---
+
+
+
 ## Where each entry's evidence lives (quick index)
 
 
@@ -480,3 +499,4 @@ Do not state values for: base URLs / environments, timeouts, retry counts, accep
 | GT-F1–F3           | OMS           | `rider_status_service.go`, `customer_cancellation_service.go`                                          |
 | GT-F4, F5          | PG + IC + catalog | `validation/contact/contact.go`; `brand_orders_policy.go`; IC call-mask APIs; feature-toggles index |
 | GT-G4              | ownly-docs    | PG card Guardrails / Open risks — do not ingest into partner answers                                   |
+| GT-H1              | ownly-docs + PG | `tech/plans/ownly-takeaway/` (`features.json` F14, `inventory.md` A27, `m1-01-f2-spike-status-mapping/decision.md`, F9 `run-report.md`); PG `transformFulfillmentMode` |

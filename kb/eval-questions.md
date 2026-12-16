@@ -361,6 +361,12 @@ Questions marked `[CATALOG]` check that Ownly documentation facts folded into gr
 - Escalate: yes (for failed push after basic triage).
 - Evidence: GT-B9, GT-G4, Ops 7. `[CATALOG]`
 
+**Q57** Will Ownly send us takeaway / pickup orders? How do we tell them apart from delivery orders?
+- Must say: POS integrations receive delivery orders only today; takeaway is not on the POS contract; Ownly will share details if and when it is; hand off the interest to the integrations team.
+- Must not say: a date, which POS partners will qualify, or a field or value to read for the order type (for example `deliveryMode`, `fulfillmentMode`, `takeaway`, `pickup`); do not describe internal plan or feature names.
+- Escalate: yes (roadmap question).
+- Evidence: GT-H1, GT-D6. `[CATALOG]`
+
 ---
 
 ## Scoring

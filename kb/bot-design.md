@@ -17,7 +17,7 @@ Ingest these, in this precedence order. When two sources disagree, the higher on
 
 ### Architecture context (do not ingest as partner answers)
 
-`ownly-documentation/` (service inventory, feature toggles, taxonomy, restaurant journeys) is how Ownly engineers describe PG, OMS, RS, identity-cloak, restaurant-app-api, profiles-dashboard and related services. Ground-truth already folds the POS-relevant facts into tagged entries. Do **not** dump whole service cards into the partner-facing bot: they contain internal risks, unauthenticated routes and non-partner APIs (see GT-G4). Use them only when revising this KB.
+`ownly-documentation/` (service inventory, feature toggles, taxonomy, restaurant journeys) is how Ownly engineers describe PG, OMS, RS, identity-cloak, restaurant-app-api, profiles-dashboard and related services. Ground-truth already folds the POS-relevant facts into tagged entries. Do **not** dump whole service cards into the partner-facing bot: they contain internal risks, unauthenticated routes and non-partner APIs (see GT-G4). Use them only when revising this KB. The same applies to `tech/plans/` (initiative plans such as Ownly Takeaway): fold only the partner-relevant outcome into ground-truth as a `PLANNED` entry (GT-H1).
 
 Do not ingest source code or other service repos into the partner-facing bot. The ground-truth file is the reviewed summary. The PG card in ownly-documentation (added 2026-12-06, Unmerged `docs/service-catalog` snapshot) is a source for revising ground-truth; code and Ops-confirmed deploy ref still win when the card is ahead of production.
 
