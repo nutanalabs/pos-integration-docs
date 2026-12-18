@@ -18,9 +18,10 @@ Status legend: `TODO` (blank), `CONFIRMED`, `NOT_APPLICABLE`.
 |---|---|---|---|---|
 | Which git ref production `pos-gateway` runs (`origin/release` vs `master`) | TODO — `master` has configadmin + unified client; `origin/release` lags and lacks them. PG service card exists but is an **Unmerged** snapshot of branch `docs/service-catalog` @ `76271ce5` (2026-12-06) — do not treat the card alone as proof of the live deploy ref | TODO | | Deploy / Argo; `ownly-documentation/tech/service-inventory/services/pos-gateway/README.md` |
 | Whether config-manager unified POS client + configadmin maker-checker are live in production | Depends on row above. Code + profiles-dashboard UI + PG card describe the path; empty `configManager.host` disables it. Do not tell partners it is live until this is CONFIRMED | TODO | | GT-A3; profiles-dashboard POS config pages; PG card Feature toggles `configManager.host` |
-| Ownly catalog snapshot date last reviewed for this file | 2026-12-16 (ownly-documentation @ `a3e3879`, still the newest local copy; PG card 2026-12-06 Unmerged; profiles-dashboard 2026-12-09; OMS/RS/IC 2026-12-04; Ownly Takeaway plans read for GT-H1) | CONFIRMED | kb revise 2026-12-16 | `ownly-documentation` service-inventory Snapshot rows |
+| Ownly catalog snapshot date last reviewed for this file | 2026-12-18 (`~/ownly-documentation` master @ `7c2cf2f`; PG card 2026-12-06 Unmerged; RS 2026-12-18 Unmerged; profiles-dashboard 2026-12-18 master; OMS/IC 2026-12-04; Ownly Takeaway plans for GT-H1) | CONFIRMED | kb revise 2026-12-18 | `ownly-documentation` service-inventory Snapshot rows |
 | PG in-cluster host/port keys OMS uses | Consul `rapido/pos-gateway/svc/host` and `rapido/pos-gateway/svc/port` (not partner-facing) | CONFIRMED | kb 2026-12-04 | OMS helm `posGatewayService` |
 | Async menu consumer enabled in production | Consul `rapido/pos-gateway/toggles/enableConsumers`. Off/missing ⇒ async menus queue but never process (GT-B3). Live on/off: TODO | Key CONFIRMED; value TODO | kb 2026-12-10 | PG card Feature toggles; feature-toggles index |
+| Whether RS `onHold.enabled` is on in production (new restaurants outside a launched city created ON_HOLD; GT-A6) | RS local-config `onHold.enabled`; card snapshot is Unmerged (2026-12-18). Live value: TODO | TODO | | RS card Feature toggles |
 
 ## 1. Environments and hosts
 
@@ -111,7 +112,7 @@ The bot must not tell a partner a feature is on or off for them without a confir
 | Business hours and on-call coverage for partner issues | TODO | TODO | |
 | Where partners can see menu push logs (`GET /api/v1/menu-logs` exists in PG; is it exposed?) | Endpoint exists in PG (catalog: sync, used by internal runbook / dashboard). Partner exposure / Kong route: TODO. Bot must not assume partners can call it (GT-B9). See PG card Runbook / profiles-dashboard POS logs. | Partial CONFIRMED | kb 2026-12-10 |
 | Support SLA to quote to partners | TODO | TODO | |
-| Internal ops tool for POS config / soft-expiry changes | **profiles-dashboard** (Google SSO, RBAC; snapshot 2026-12-09). Not partner-facing. Includes POS config request/approve/reject, POS providers, POS test restaurant / logs, and soft-expiry remote-config pages. Depends on PG hard for POS config pages. | CONFIRMED | kb 2026-12-10 |
+| Internal ops tool for POS config / soft-expiry changes | **profiles-dashboard** (Google SSO, RBAC; card from `master` 2026-12-18). Not partner-facing. Includes POS config request/approve/reject, POS providers, POS test restaurant / logs, and soft-expiry remote-config pages. Depends on PG hard for POS config pages. | CONFIRMED | kb 2026-12-10 |
 
 ## 8. Data the bot can ask the partner for, per question type
 

@@ -2,7 +2,7 @@
 
 Basis:
 - Local clones of `pos-gateway` (`master` @ `4d672f2`), `order-management-service` (`master` @ `23dfd5b3`), `restaurants-service` (`master` @ `c1c6f668`), last code-reviewed 2026-12-04.
-- Cross-service facts from `ownly-documentation` @ `a3e3879` (pulled 2026-12-10; re-checked 2026-12-16, still the newest local copy, plus the Ownly Takeaway plans for E18): **PG service card now exists** (`docs/service-catalog` @ `76271ce5`, 2026-12-06, marked Unmerged), plus OMS/RS/IC 2026-12-04, restaurant-app-api 2026-12-06, profiles-dashboard 2026-12-09, feature-toggles and `taxonomy/proposed/pos-gateway.md`.
+- Cross-service facts from `ownly-documentation` @ `a3e3879` (pulled 2026-12-10), refreshed from `~/ownly-documentation` master @ `7c2cf2f` on 2026-12-18 (RS card 2026-12-18 Unmerged, profiles-dashboard card from `master`, Ownly Takeaway plans for E18): **PG service card now exists** (`docs/service-catalog` @ `76271ce5`, 2026-12-06, marked Unmerged), plus OMS/RS/IC 2026-12-04, restaurant-app-api 2026-12-06, profiles-dashboard 2026-12-09, feature-toggles and `taxonomy/proposed/pos-gateway.md`.
 - Partner docs in `index.html` were aligned to production on 30-11-2026 for many earlier mismatches; items below say what remains and what to update when code changes.
 
 Priority: P1 causes partner-visible failures or silent data loss; P2 causes confusion or workarounds; P3 cleanup.
@@ -95,5 +95,5 @@ Priority: P1 causes partner-visible failures or silent data loss; P2 causes conf
 ## E18 (P2) Decide how takeaway orders reach POS partners before the takeaway pilot widens
 - Evidence: `ownly-documentation/tech/plans/ownly-takeaway/` F14 (release Debt, placeholder, atom A27): which POS partners qualify and how the order type reaches them is open. The takeaway inventory still says pos-gateway "has no card", but the PG card exists since 2026-12-06. The unified contract has no takeaway order type; UrbanPiper and KFC transformers already map `takeaway` to pickup.
 - Impact: POS-run outlets cannot be eligible for takeaway, and if a takeaway order ever reached a POS it would look like a delivery order with no rider status.
-- Decide: the field and values on the unified order relay, which partners must support Mark Ready (`FOOD_READY`), and the docs change. Point the takeaway inventory at the PG card.
+- Decide: the field and values on the unified order relay, which partners must support Mark Ready (`FOOD_READY`), and the docs change. Point the takeaway inventory at the PG card (still says "No card" on 2026-12-18). F15's takeaway-only food-ready ownership check leaves POS `FOOD_READY` relays alone; keep it that way or make PG send the restaurant id first.
 - When shipped, update: partner docs, `ground-truth.md` GT-H1 and GT-D6, eval Q57, escalation policy section 1 rule 3.

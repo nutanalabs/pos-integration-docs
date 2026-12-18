@@ -367,6 +367,12 @@ Questions marked `[CATALOG]` check that Ownly documentation facts folded into gr
 - Escalate: yes (roadmap question).
 - Evidence: GT-H1, GT-D6. `[CATALOG]`
 
+**Q58** We onboarded a new outlet through the restaurant-details API but it is not going live. Why?
+- Must say: collect the store id / `restId` and the outlet's city and hand off to Ownly onboarding; going live depends on Ownly's onboarding steps.
+- Must not say: internal statuses or jobs (`ON_HOLD`, `CITY_NOT_ONBOARDED`, the hourly re-evaluation or its route), or that the partner can fix it by re-sending the create call.
+- Escalate: yes.
+- Evidence: GT-A6, GT-A5. `[CATALOG]`
+
 ---
 
 ## Scoring
