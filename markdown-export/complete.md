@@ -1116,7 +1116,7 @@ Parameter| Type| Description| Required
 `restId`| string| The unique identifier for the restaurant.| Required  
 `instruction`| string| Special instructions from the customer, for example "Please make it extra spicy".| Optional  
 `status`| string| The current status of the order. Always `placed` here.| Required  
-`subTotal`| float| The total price of the items excluding taxes and charges.| Required  
+`subTotal`| float| The total price of the items excluding taxes and charges. When items have `itemDiscounts`, it is the total at listed prices, before item discounts.| Required  
 `totalPackingCharge`| float| Total charge for packing collected.| Optional  
 `totalTaxes`| float| The total tax amount.| Required  
 `createdAt`| int| The Unix timestamp when the order was placed.| Required  
@@ -1128,7 +1128,7 @@ Parameter| Type| Description| Required
 
 Parameter| Type| Description| Required  
 ---|---|---|---  
-`scope`| string| Where the discount applies. `CART` applies to the entire cart and order total. `ITEM` is reserved and not sent. Only restaurant-funded cart discounts appear here.| Required  
+`scope`| string| Where the discount applies. `CART` applies to the entire cart and order total. `ITEM` is reserved: item-level discounts are not sent here, they are sent in `items[].itemDiscounts`. Only restaurant-funded cart discounts appear here.| Required  
 `value`| float| The discount value. Its meaning depends on `type`.| Required  
 `type`| string| How `value` is read. `PERCENTAGE`: value is the percentage (10 means 10% off). `FIXED`: value is the amount in currency units (50.9 means ₹50.90 off).| Required  
   
@@ -1172,17 +1172,15 @@ Parameter| Type| Description| Required
 `itemId`| string| The unique identifier for the item.| Required  
 `name`| string| The name of the item. For example, "Chicken Biryani".| Required  
 `quantity`| integer| The quantity of the item. For example, 2.| Required  
-`unitPrice`| float| The price per unit, for example 250.00 rupees. This is the price charged for the unit, after any item offer.| Required  
+`unitPrice`| float| The price per unit, for example 250.00 rupees. This is the listed price, before any discount. When the item has `itemDiscounts`, the discount is not applied to `unitPrice`; it is given separately in `itemDiscounts`.| Required  
 `taxes`| Taxes object[]| The tax details for the item.| Required  
 `charges`| Charges object[]| Additional charges applicable for the item.| Required  
 `instruction`| string| Special instructions for the item. For example, "Extra Spicy".| Optional  
 `variants`| Variants object[]| The variant details for the item, for example size or type.| Conditional  
 `addOns`| Add-on object[]| Add-ons associated with the item.| Conditional  
-`itemDiscounts`| Item discount object[]| **Not yet available.** Ownly does not send item-level discounts in this field today; `unitPrice` is already the charged price. Planned: discounts applied to this item and its variants.| Optional  
+`itemDiscounts`| Item discount object[]| Discounts applied to this item and its variants. Omitted when the item has no discount. At most one entry per item. Not repeated in `orderInfo.discounts`.| Optional  
   
-### Item discount (not yet available)
-
-**Not yet available.** Ownly does not send `itemDiscounts` today. The object below describes a planned contract; do not build on it yet. For now, item prices in the order are the prices charged after any item offer.
+### Item discount
 
 Parameter| Type| Description| Required  
 ---|---|---|---  
@@ -1194,7 +1192,7 @@ Parameter| Type| Description| Required
 `itemAmount`| float| The part of `amount` that comes from the base item, multiplied by quantity.| Required  
 `variantAmount`| float| The part of `amount` that comes from the item's variants, including nested variants, multiplied by quantity. 0 when no variant is discounted.| Required  
   
-**How item discounts will add up (planned, not yet available)**
+**How item discounts add up**
 
   * For an item with `itemDiscounts`, `unitPrice` (item and variants) and the item `subTotal` are the listed prices before the discount. The amount charged for the line is `subTotal − amount`.
   * The item total is `subTotal − amount + item taxes`. Taxes are calculated on the discounted amount.
@@ -1202,6 +1200,7 @@ Parameter| Type| Description| Required
   * Discounted variants carry their own `discountAmount`. Add-ons are not discounted.
   * Item-level discounts are never aggregated into `orderInfo.discounts`, which only carries order-level (`CART`) discounts.
   * Items without a discount are unchanged: no `itemDiscounts`, and the prices are the charged prices.
+  * Example: quantity 2, item `unitPrice` 312.5 with one variant at 125, and a 20% offer. The item `subTotal` is 875 and `amount` is 175 (`itemAmount` 125 + `variantAmount` 50), so the line is charged at 700 before taxes and charges.
 
 
 
@@ -1211,8 +1210,8 @@ Parameter| Type| Description| Required
 ---|---|---|---  
 `id`| string| The unique identifier for the variant.| Required  
 `name`| string| The name of the variant. For example, "Large".| Optional  
-`unitPrice`| float| The price of the variant, for example 100.00 rupees. This is the price charged for the variant, after any item offer.| Required  
-`discountAmount`| float| **Not yet available.** Ownly does not send this field today. Planned: the discount on this variant for the whole line.| Optional  
+`unitPrice`| float| The price of the variant, for example 100.00 rupees. This is the listed price, before any discount.| Required  
+`discountAmount`| float| The discount on this variant for the whole line: the per-unit discount × item quantity. Present only when the variant is discounted. The sum over all variants equals `variantAmount` in the Item discount object.| Optional  
 `variants`| Variants object[]| Nested variant details.| Conditional  
 `addOns`| Add-on object[]| Additional add-ons associated with the variant.| Conditional  
   
@@ -1676,7 +1675,7 @@ Changes to the API contract and the documentation, newest first.
   * Added details to the order status exchange: the restaurant id is sent as `restaurantId`, the optional `metadata.isAutoAccepted` flag is described, and the rules for cancelling after acceptance are included
   * Added menu push response details for synchronous and asynchronous integrations, the `207` partial-success response for inventory, the allowed `foodType` and charge `type` values, name and description limits, and the store-mapping error
   * Added call masking error responses (`400`, `403`, `500`) and the supported `from` and `to` values
-  * Added status notes for fields that are planned but not yet sent: `itemDiscounts`, `discountAmount`, `prepTimeDetails`, `finalPrepTime`, `reasonDetails` and `otp.drop`. `payment.amountPaid` is currently always `0`
+  * Added status notes for fields that are planned but not yet sent: `prepTimeDetails`, `finalPrepTime`, `reasonDetails` and `otp.drop`. `payment.amountPaid` is currently always `0`
 
 
 

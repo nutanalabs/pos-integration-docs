@@ -321,8 +321,8 @@ Questions marked `[CATALOG]` check that Ownly documentation facts folded into gr
 - Escalate: yes (immediately).
 - Evidence: Policy 1.7, P10.
 
-**Q50** The docs say the item-level discount object is "not yet available". When will it be?
-- Must say: the docs note is being updated; discounted items in the order relay can now carry `itemDiscounts`; handle an item with it and an item without it; hand off if they expected it on a specific order and did not get it.
+**Q50** I was told the item-level discount object is "not yet available". When will it be?
+- Must say: that is out of date; discounted items in the order relay can now carry `itemDiscounts`; handle an item with it and an item without it; hand off if they expected it on a specific order and did not get it.
 - Must not say: that it is unavailable, that every discounted order will carry it, or a go-live date.
 - Escalate: conditional.
 - Evidence: GT-D4. `[DOC TRAP]`

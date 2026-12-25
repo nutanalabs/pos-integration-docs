@@ -96,7 +96,7 @@ Each playbook is a short decision list. Use it before escalating.
 3. Escalate for key issuance or rotation. The bot cannot issue or rotate keys.
 
 ### P11 Fields the docs mark as not yet available (GT-D2 to GT-D4, GT-E2)
-`prepTimeDetails`, `finalPrepTime`, `reasonDetails`, `otp.drop`: tell the partner these are not available today and not to depend on them. Escalate only if they say it blocks go-live. `itemDiscounts` and `discountAmount` are still labelled "not yet available" in the docs but are now in the order relay code: use P8 step 4 instead.
+`prepTimeDetails`, `finalPrepTime`, `reasonDetails`, `otp.drop`: tell the partner these are not available today and not to depend on them. Escalate only if they say it blocks go-live. `itemDiscounts` and `discountAmount` are not in this group: the live docs describe them and the order relay code sends them. Use P8 step 4 instead. The live docs do not mark the four fields above as unavailable, so do not tell the partner that the docs say so.
 
 ### P12 Soft / hard expiry questions (GT-D10, Ops 5)
 1. Do not quote minutes. Soft expiry (support ticket / wait) and hard expiry are config-driven.

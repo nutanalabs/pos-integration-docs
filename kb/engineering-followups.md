@@ -3,16 +3,16 @@
 Basis:
 - Code: `pos-gateway` (`origin/release` @ `19a0d15`, `origin/master` @ `92bb053`), `order-management-service` (`origin/release` @ `a1278503`) and `restaurants-service` (`origin/release` @ `215efbf2`), spot-checked 2026-12-25 for E1, E3, E5, E6, E7, E8, E9 and E18. Other items were last code-reviewed 2026-12-04.
 - Cross-service facts from `ownly-documentation` `origin/master` @ `b0a9965` (2026-12-25): PG card 2026-12-18, restaurant-app-api 2026-12-19, RS and profiles-dashboard 2026-12-18, OMS/IC 2026-12-04, feature-toggles and `taxonomy/proposed/pos-gateway.md`.
-- Partner docs in `index.html` were aligned to production on 30-11-2026 for many earlier mismatches; items below say what remains and what to update when code changes.
+- The 30-11-2026 partner docs corrections are in pos-integration-docs PR 27, still open on 2026-12-26, so docs.ownly.food does not have them. Below, "docs already say" means PR 27, not the live site.
 
 Priority: P1 causes partner-visible failures or silent data loss; P2 causes confusion or workarounds; P3 cleanup.
 
 ---
 
-## E1 (P1) Partner docs still say `itemDiscounts` is not available, but the code sends it
-- Evidence: PG `applyItemDiscount` (`transformers/item_discount.go`) is on `release` since 2026-12-10 and on `master`. For a discounted item it sends `itemDiscounts`, switches `unitPrice`, variant prices and subtotals to listed prices, and drops `offers[]`. `index.html` / `v2-complete.md` still say "Not yet available" and "`unitPrice` is already the charged price".
-- Impact: a partner that follows the docs bills the listed price on discounted items, so its total is higher than what the customer paid.
-- Do now: confirm the production deploy includes it, remove the "Not yet available" notes for `itemDiscounts` and `discountAmount`, correct the `unitPrice` rows, add a changelog entry, re-export, and tell live generic partners about the price change.
+## E1 (P1) PR 27 would mark `itemDiscounts` "Not yet available", but the code sends it
+- Evidence: PG `applyItemDiscount` (`transformers/item_discount.go`) is on `release` since 2026-12-10 and on `master`. For a discounted item it sends `itemDiscounts`, switches `unitPrice`, variant prices and subtotals to listed prices, and drops `offers[]`. The live docs describe this correctly. pos-integration-docs PR 27 (open) as pushed at `f61796f`, and `markdown-export/` before its 2026-12-26 correction, say "Not yet available" and "`unitPrice` is already the charged price".
+- Impact: if PR 27 merged as pushed, a partner following it would bill the listed price on discounted items, so its total would be higher than what the customer paid.
+- Do now: put the live item-discount wording back into PR 27 before it merges, confirm the production deploy includes the code, and tell live generic partners about the price change.
 - Acceptance: the docs match a real discounted order payload. Then change the GT-D4 tag to `DOCS_ALIGNED` and drop `[DOC TRAP]` from eval Q29 and Q50.
 
 ## E2 (P2) `finalPrepTime`, `prepTimeDetails`, `reasonDetails` are documented as planned but not implemented

@@ -8,7 +8,7 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 - **Basis (code)**: `pos-gateway` (PG, `origin/release` @ `19a0d15` and `origin/master` @ `92bb053`), `order-management-service` (OMS, `origin/release` @ `a1278503`) and `restaurants-service` (RS, `origin/release` @ `215efbf2`), fetched and spot-checked 2026-12-25 for the entries marked "2026-12-25" below. Other entries were last checked 2026-12-04 (PG `4d672f2`, OMS `23dfd5b3`, RS `c1c6f668`). PG `release` and `master` have diverged: each has commits the other lacks, so neither is simply "ahead". Which ref production runs is still unconfirmed (Ops 0).
 - **Basis (cross-service)**: `ownly-documentation` `origin/master` @ `b0a9965` (2026-12-25; earlier basis `7c2cf2f`, 2026-12-18). The service and toggle indexes were rebuilt on 2026-12-23. POS-relevant cards: **PG** `docs/service-catalog-2` @ `4fe92e95` (2026-12-18; card still marked **Unmerged**, but that branch is now in PG `master`, not in `release`), restaurant-app-api `docs/service-catalog-2` @ `62eb76e7` (2026-12-19), RS `53437205` and profiles-dashboard `c284de0f` (both 2026-12-18, unchanged), OMS / IC (2026-12-04, unchanged), plus feature-toggles, `tech/flows/` and the Ownly Takeaway plans (GT-H1). Code still wins over an Unmerged catalog card when they disagree.
 - **OMS** = `order-management-service`. **RS** = `restaurants-service`. **PG** = `pos-gateway`. **IC** = `identity-cloak`.
-- Partner-facing docs at docs.ownly.food were corrected on **30-11-2026** for many earlier mismatches. Tags below say when the docs now match code vs when they still do not.
+- **Basis (docs)**: the 30-11-2026 corrections are in pos-integration-docs PR 27 (`docs/index-html-updates`), still open on 2026-12-26. docs.ownly.food serves `master`, last changed 2026-11-12, without them. Where an entry says the docs "now" say something, read it as PR 27 and `markdown-export/`, not the live site, until that PR merges. Partners may be reading the older text.
 - File paths are repo-relative without line numbers; search for the named symbol.
 
 
@@ -283,7 +283,7 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 
 
 
-### GT-D4 `DOC_BUG` Item discounts are sent; the docs still say "not yet available"
+### GT-D4 `DOC_BUG` Item discounts are sent; the live docs are right, PR 27 is not merged
 
 Changed 2026-12-25. This reverses the earlier version of this entry.
 
@@ -294,7 +294,7 @@ Changed 2026-12-25. This reverses the earlier version of this entry.
 - The raw `offers[]` array is **no longer sent** on the generic contract. An earlier version of this entry told partners to read it.
 - An offer without a usable listed price produces no `itemDiscounts`, and the charged prices are left as they are.
 - Petpooja, UrbanPiper, LimeTray, JFL, KFC and Pizza Hut have their own payload shapes; this entry does not describe them.
-- The docs still label `itemDiscounts` and `discountAmount` "Not yet available" and call `unitPrice` the charged price. Their "planned" arithmetic matches the code. See follow-up E1.
+- Corrected 2026-12-26: docs.ownly.food already describes `itemDiscounts` and `discountAmount` correctly, with the same arithmetic as the code. The "Not yet available" wording was only in the unmerged PR 27 and in `markdown-export/`. See follow-up E1. The live docs do still describe `prepTimeDetails` as if it were sent.
 - Not verified: that the production deploy includes this code. So answer conditionally ("if the item has `itemDiscounts`, then…"), which is right either way.
 - `prepTimeDetails` is still `DOC_AHEAD_OF_CODE`: not on the generic order. Order-level `discounts[]` (`scope`, `value`, `type`) still carries brand-sponsored cart discounts.
 - Bot: a partner whose totals went up after discounts appeared is probably treating the listed `unitPrice` as the charged price. Give the formula above. Escalate with `orderId` if the numbers still do not add up.
