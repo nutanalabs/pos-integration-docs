@@ -85,7 +85,7 @@ Rules:
 
 - Treat `ground-truth.md` as code: review changes in a pull request and link the commit or catalog snapshot that justified each change.
 - After each docs PR, re-export (`export_docs.py`), then re-run the evaluation set in `kb/eval-questions.md`.
-- After a material refresh of `ownly-documentation` PG/OMS/RS/IC/restaurant-app-api/profiles-dashboard cards or feature-toggles, re-check GT-S*, GT-A3/A5, GT-B3/B9, GT-D9/D10, GT-E5, GT-F*, GT-G4 and Ops 0 / 5–7. If the PG card Snapshot commit or Unmerged flag changes, re-diff against local PG `master` before promoting `MASTER_ONLY` entries.
+- After a material refresh of `ownly-documentation` PG/OMS/RS/IC/restaurant-app-api/profiles-dashboard cards or feature-toggles, re-check GT-S*, GT-A3/A5, GT-B3/B9, GT-D9/D10, GT-E5, GT-F*, GT-G4 and Ops 0 / 5–7. If the PG card Snapshot commit or Unmerged flag changes, fetch PG and compare both `origin/release` and `origin/master` before changing `MASTER_ONLY` entries; the two have diverged.
 - Any eval failure on a `DOC_BUG` entry means either the docs regressed or the retrieval order is wrong.
 - When engineering ships an item from `engineering-followups.md`, update the matching ground-truth entry and its tag in the same change as the code release.
 - Review the unanswered-question log weekly. Each repeated question becomes a ground-truth or ops-facts entry.

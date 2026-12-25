@@ -5,8 +5,8 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 
 ## How to read this file
 
-- **Basis (code)**: local clones of `pos-gateway` (PG, `master` @ `4d672f2`), `order-management-service` (OMS, `master` @ `23dfd5b3`) and `restaurants-service` (RS, `master` @ `c1c6f668`), last code-cross-checked 2026-12-04. `origin/release` of PG still exists and lags `master`; confirm the live deploy branch before treating master-only behaviour as production (see GT-A3).
-- **Basis (cross-service)**: `ownly-documentation` master @ `7c2cf2f` (local copy `~/ownly-documentation`, pulled 2026-12-18; earlier basis `a3e3879`, 2026-12-10). POS-relevant cards: **PG** `docs/service-catalog` @ `76271ce5` (2026-12-06; **Unmerged** snapshot, unchanged since), **RS** `docs/service-catalog-2` @ `53437205` (2026-12-18; **Unmerged**; adds ON_HOLD at creation, GT-A6), OMS / IC `ONLCX-674-datastore-catalog` @ 2026-12-04 (Unmerged, unchanged), restaurant-app-api `docs/service-catalog` @ `e99eb0f3` (2026-12-06, Unmerged), **profiles-dashboard `master` @ `c284de0f` (2026-12-18, merged)**, plus feature-toggles, `tech/taxonomy/proposed/pos-gateway.md` and the Ownly Takeaway plans (GT-H1). Code still wins over an Unmerged catalog card when they disagree.
+- **Basis (code)**: `pos-gateway` (PG, `origin/release` @ `19a0d15` and `origin/master` @ `92bb053`), `order-management-service` (OMS, `origin/release` @ `a1278503`) and `restaurants-service` (RS, `origin/release` @ `215efbf2`), fetched and spot-checked 2026-12-25 for the entries marked "2026-12-25" below. Other entries were last checked 2026-12-04 (PG `4d672f2`, OMS `23dfd5b3`, RS `c1c6f668`). PG `release` and `master` have diverged: each has commits the other lacks, so neither is simply "ahead". Which ref production runs is still unconfirmed (Ops 0).
+- **Basis (cross-service)**: `ownly-documentation` `origin/master` @ `b0a9965` (2026-12-25; earlier basis `7c2cf2f`, 2026-12-18). The service and toggle indexes were rebuilt on 2026-12-23. POS-relevant cards: **PG** `docs/service-catalog-2` @ `4fe92e95` (2026-12-18; card still marked **Unmerged**, but that branch is now in PG `master`, not in `release`), restaurant-app-api `docs/service-catalog-2` @ `62eb76e7` (2026-12-19), RS `53437205` and profiles-dashboard `c284de0f` (both 2026-12-18, unchanged), OMS / IC (2026-12-04, unchanged), plus feature-toggles, `tech/flows/` and the Ownly Takeaway plans (GT-H1). Code still wins over an Unmerged catalog card when they disagree.
 - **OMS** = `order-management-service`. **RS** = `restaurants-service`. **PG** = `pos-gateway`. **IC** = `identity-cloak`.
 - Partner-facing docs at docs.ownly.food were corrected on **30-11-2026** for many earlier mismatches. Tags below say when the docs now match code vs when they still do not.
 - File paths are repo-relative without line numbers; search for the named symbol.
@@ -23,7 +23,7 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 | `DOCS_ALIGNED`      | Docs (as of 30-11-2026) match production; kept here as the verified fact. | Answer from this entry or the docs; prefer this entry if anything drifts again.                                |
 | `OMITTED`           | Real behavior the partner docs do not spell out.                        | Use it for triage and explain it.                                                                              |
 | `CONFIG_DRIVEN`     | Depends on Consul/helm/Vault/config-manager values not in the repos.    | Do not state a number or per-partner list. Escalate or use `ops-facts.md`.                                     |
-| `MASTER_ONLY`       | Present on PG `master` but may not be what production deploys today.    | Do not describe as live until Ops confirms the deploy branch.                                                  |
+| `MASTER_ONLY`       | Present on only one PG branch (`master`), so it may not be what production deploys. | Do not describe as live until Ops confirms the deploy branch.                                             |
 | `CATALOG`           | Confirmed in `ownly-documentation` service cards / feature-toggle map.  | Safe architectural fact; still escalate for per-partner enablement values.                                     |
 | `PLANNED`           | An Ownly initiative in `ownly-documentation/tech/plans/` that is not live and not on the partner contract. | Say it is not available today. Never give dates, eligibility or field names. Escalate as a roadmap question. |
 
@@ -83,24 +83,24 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 ### GT-A2 `OMITTED` Outbound auth (Ownly to the partner) is configured per provider
 
 - Hard-coded providers live under `internal/posclients/<provider>/` with helm/config blocks.
-- On PG `master`, a **unified** client (`internal/posclients/unified`) reads connection details (base URL, headers, paths, timeouts, `asyncMenuProcessing`) from config-manager. That path is `MASTER_ONLY` until Ops confirms it is deployed.
+- A **unified** client (`internal/posclients/unified`) reads connection details (base URL, headers, paths, timeouts, `asyncMenuProcessing`) from config-manager. Since the 2026-12-25 check it is on both PG `release` and `master`. Whether a given partner uses it depends on a live config record (`CONFIG_DRIVEN`, Ops 0).
 - The partner's own auth scheme for calls from Ownly is whatever Ownly configured at onboarding. The bot must not promise a particular scheme.
 
 
 
-### GT-A3 `MASTER_ONLY` + `OMITTED` + `CATALOG` Partner onboarding: code vs config-manager
+### GT-A3 `CONFIG_DRIVEN` + `OMITTED` + `CATALOG` Partner onboarding: code vs config-manager
 
-- On `origin/release` (still present): no `internal/configadmin`, no Kong consumer client, no unified client. New partners need a code change, constants, helm and a deploy. Async menu is the hard-coded list `ClientIDsEnabledForAsyncMenuProcessing` in `internal/constants/constants.go`.
-- On `master` (and in the PG service card): `internal/configadmin` (create/list/approve/reject config requests via config-manager), `internal/serviceclients/kong`, and `internal/posclients/unified` exist. Catalog invariant: a **valid** config-manager record for a POS wins over its static adapter; invalid/missing falls back to the static adapter (config-only POS fail with 500). Approving a create request mints a Kong key (consumer + key-auth + ACL groups `pos-provider` and POS name) and rolls the key back if Kong setup or approval fails.
-- profiles-dashboard exposes the maker-checker UI for POS config and soft-expiry (`CATALOG`; refreshed 2026-12-09). Async can also come from per-POS `asyncMenuProcessing` on the unified config, while the hard-coded list remains for legacy clients. Empty `configManager.host` kills config-manager lookups (static only).
-- Bot: do **not** tell partners a self-service portal is live. Credential, sandbox and go-live questions escalate. Ask Ops whether production is on `release` or `master` before describing config-manager onboarding.
+- Corrected 2026-12-25: `internal/configadmin` (create/list/approve/reject config requests via config-manager), the Kong consumer client and `internal/posclients/unified` are now on **both** PG `release` and `master`. An earlier version of this entry said `release` lacked them.
+- A **valid** config-manager record for a POS wins over its static adapter; an invalid or missing record falls back to the static adapter (a config-only POS then fails with 500). Approving a create request mints a Kong key (consumer + key-auth + ACL groups `pos-provider` and POS name) and rolls the key back if Kong setup or approval fails (`CATALOG`).
+- profiles-dashboard exposes the maker-checker UI for POS config and soft-expiry (`CATALOG`). A usable config record also decides sync or async (`asyncMenuProcessing`); without one, the hard-coded list `ClientIDsEnabledForAsyncMenuProcessing` applies (GT-B3). An empty `configManager.host` turns config-manager lookups off (static adapters only).
+- Bot: do **not** tell partners a self-service portal is live. Credential, sandbox and go-live questions escalate. That the code is on both branches does not prove the config path is switched on in production: ask Ops (Ops 0).
 
 
 
 ### GT-A4 `OMITTED` + `CATALOG` Store mapping must exist before any push works
 
 - Menu push: if the restaurant is not mapped for the POS, PG returns HTTP 400 `{"error":"Store not found"}`. RS returns 404 "Restaurant not found" when the PG lookup passes but RS cannot resolve it.
-- Inventory push: RS returns 400 "Restaurant Menu not found".
+- Inventory and store-status push: PG returns 400 `{"error":"Restaurant Menu not found"}` (corrected 2026-12-25; this was attributed to RS).
 - POS restaurants in the Ownly onboarding funnel wait at `MENU_PUSH_PENDING` until a valid menu is pushed (`CATALOG` / restaurant-app onboarding journey).
 - Triage: almost always "Ownly has not mapped your store id" or "the store id does not match". Collect `restaurant.providerId` / `restId` and escalate to onboarding.
 
@@ -109,14 +109,15 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 ### GT-A5 `OMITTED` + `CATALOG` `POST /api/v1/restaurant-details` is create-only
 
 - PG restaurant onboarding from a POS payload is create-only (`request_type` must be 1). It does not update an existing restaurant whose status is in the blocked list (`restaurantServiceConfig.blockedUpdateStatuses`; default includes `TEST_ORDER_PENDING`, `TEST_ORDER_PLACED`, `PRE_LIVE_CATALOGING`, `ACTIVE`, `INACTIVE`).
+- If the only existing match for the store id is an **archived** restaurant, PG `master` ignores it and creates a new restaurant (`MASTER_ONLY`: fix #531 is not on `release` as of 2026-12-25). Do not promise either behaviour; escalate re-onboarding of an archived outlet.
 - Bot: partners asking to "update outlet details via the POS API" escalate; mapping/status changes go through Ownly onboarding, not a general update API.
 
 
 
 ### GT-A6 `CATALOG` + `CONFIG_DRIVEN` A new restaurant outside a launched city can be held ON_HOLD
 
-- RS card (2026-12-18, Unmerged snapshot): when `onHold.enabled` is on, restaurant creation puts a restaurant whose location is outside every onboarded city in status `ON_HOLD` (reason `CITY_NOT_ONBOARDED`) instead of its normal creation status. An hourly job re-checks every ON_HOLD restaurant and releases it to its creation status once its city goes live. Off or missing: restaurants are created in their normal status anywhere.
-- Not yet on local RS `master` @ `c1c6f668`; whether `onHold.enabled` is on in production is `CONFIG_DRIVEN` (Ops 0).
+- When `onHold.enabled` is on, restaurant creation puts a restaurant whose location is outside every onboarded city in status `ON_HOLD` (reason `CITY_NOT_ONBOARDED`) instead of its normal creation status. An hourly job re-checks every ON_HOLD restaurant and releases it to its creation status once its city goes live. Off or missing: restaurants are created in their normal status anywhere.
+- Now in RS code on both `release` and `master` (2026-12-25), and the hourly job is enabled in the production helm values. Creation itself still depends on Consul `rapido/restaurants-service/onHold/enabled`, whose live value is `CONFIG_DRIVEN` (Ops 0).
 - Bot: if a partner onboarded an outlet that is not going live, do not say why from this entry alone and never mention internal routes or the re-evaluation job. Collect `restId` / store id and city and hand off to onboarding (escalation rule 3).
 
 
@@ -140,13 +141,13 @@ Where this file and `index.html` / `markdown-export/` disagree, **this file wins
 ### GT-B2 `DOCS_ALIGNED` Error bodies use `error`
 
 - Typical failures return `{"error":"<text>"}` (400 "Client ID is required", 400 "Invalid request", 400 "Store not found", 400 "Callback URL is required for async processing", 500 "Failed to queue menu request").
-- Sync validation failures return `{"error": <object>}` with a `data` payload listing failing fields.
+- Sync validation failures return `{"error": <object>}` with a `data` payload listing failing fields. Each entry has `type`, `resourceId` and `reason`, and may also carry `itemId`, `categoryId`, `skuId` and `fieldName` (2026-12-25, both branches). The same entries appear in `data` on the async callback (GT-B4).
 
 
 
 ### GT-B3 `OMITTED` + `CATALOG` Sync vs async is per partner; `callbackUrl` only for async
 
-- Async: hard-coded `ClientIDsEnabledForAsyncMenuProcessing`, or `asyncMenuProcessing` on a unified POS config (`MASTER_ONLY` / catalog `pos-providers-config/asyncMenuProcessing`). Async work is published to Kafka `command.restaurant.push_menu` (keyed by POS store id).
+- Async: `asyncMenuProcessing` on a usable config-manager POS record decides; without one, the hard-coded `ClientIDsEnabledForAsyncMenuProcessing` applies. **KFC and PIZZAHUT are no longer on that list on either branch** (2026-12-25), and `release` lists more partners than `master` (Ops 6). Do not tell a partner which mode they are in unless Ops confirms. Async work is published to Kafka `command.restaurant.push_menu` (keyed by POS store id).
 - Async without `callbackUrl` → 400 "Callback URL is required for async processing".
 - Sync partners get validation results in the HTTP response.
 - Catalog: Consul `rapido/pos-gateway/toggles/enableConsumers` must be on for the push-menu consumer to run. If it is off/missing, async menus are accepted (queued) but never processed and no callback is sent (fails closed). That is `CONFIG_DRIVEN` for the live value — escalate if a partner reports repeated "queued but nothing happened".
@@ -173,6 +174,7 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 - Prices cannot be nil or negative. Circular variant-group references rejected. Negative tax or charge values rejected.
 - Add-on groups: max > 0, max ≥ min, group must contain at least min add-ons.
 - Prices truncated to 2 decimals. `markupPrice` equal to `price` is nulled. Empty timing slots default to 00:00–23:59.
+- Item `gstType` / `taxIds` checks (required `gstType`, allowed GST rates) apply only to menus from Ownly's own POS (`OWNLY`), not to third-party POS partners (2026-12-25). Do not quote them to partners.
 - Fields docs may mark Required but PG does not enforce include `imageUrl`, `inStock` and `billComponents`.
 
 
@@ -234,7 +236,7 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 - Success: HTTP 200 `{"message":"All inventory updates processed successfully"}`.
 - Partial success: HTTP **207** `{"message":"Partial success: X/Y updates succeeded"}`. Response does not list which failed; resend and escalate for logs if needed.
 - `PETPOOJA` gets a different success body; that does not apply to other partners.
-- Async inventory: HTTP 200 `{"message":"Inventory request is queued for processing"}`.
+- Removed 2026-12-25: an "Inventory request is queued for processing" response was listed here, but PG code has no such message. Inventory is answered in the same HTTP call.
 
 
 
@@ -281,10 +283,21 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 
 
 
-### GT-D4 `DOC_AHEAD_OF_CODE` Fields docs mark "not yet available"
+### GT-D4 `DOC_BUG` Item discounts are sent; the docs still say "not yet available"
 
-- `prepTimeDetails`, `items[].itemDiscounts`, `variants[].discountAmount`: not on the unified order type for generic partners. Docs correctly mark them not yet available.
-- What partners get instead: per-item `offers[]` from OMS; order-level `discounts` for brand-sponsored cart discounts; `unitPrice` is the charged (post-offer) price.
+Changed 2026-12-25. This reverses the earlier version of this entry.
+
+- PG code on both `release` (since 2026-12-10, fixed 2026-12-11) and `master` now puts item-level discounts on the generic partner contract (`TransformUnifiedIdsIntoPosOrderProviderIds` → `applyItemDiscount`).
+- **When an item has `itemDiscounts`:** `unitPrice` on the item and its discounted variants is the **listed** price, before the discount. The item `subTotal` and `orderInfo.subTotal` are also before item discounts. Amount charged for the line = item `subTotal` − `itemDiscounts[].amount`.
+- **When an item has no `itemDiscounts`:** its prices are the charged prices, as before.
+- `itemDiscounts[]` fields: `id`, `title`, `mode`, `value`, `amount`, `itemAmount`, `variantAmount`, optional `couponCode`. `amount` = `itemAmount` + `variantAmount`, for the whole line with quantity included. `mode` and `value` are informational: use `amount`. A discounted variant also carries `discountAmount` for the whole line. Add-ons are not discounted.
+- The raw `offers[]` array is **no longer sent** on the generic contract. An earlier version of this entry told partners to read it.
+- An offer without a usable listed price produces no `itemDiscounts`, and the charged prices are left as they are.
+- Petpooja, UrbanPiper, LimeTray, JFL, KFC and Pizza Hut have their own payload shapes; this entry does not describe them.
+- The docs still label `itemDiscounts` and `discountAmount` "Not yet available" and call `unitPrice` the charged price. Their "planned" arithmetic matches the code. See follow-up E1.
+- Not verified: that the production deploy includes this code. So answer conditionally ("if the item has `itemDiscounts`, then…"), which is right either way.
+- `prepTimeDetails` is still `DOC_AHEAD_OF_CODE`: not on the generic order. Order-level `discounts[]` (`scope`, `value`, `type`) still carries brand-sponsored cart discounts.
+- Bot: a partner whose totals went up after discounts appeared is probably treating the listed `unitPrice` as the charged price. Give the formula above. Escalate with `orderId` if the numbers still do not add up.
 
 
 
@@ -296,7 +309,8 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 
 ### GT-D6 `OMITTED` `deliveryMode`
 
-- Release/master generic path sends `delivery` except DOTPE (`self_delivery`). Self-delivery POSes in OMS / PG catalog (`SelfDeliveryPoses`: `JFL`, `EATCLUB`) are not always signalled through this field for generic partners.
+- The generic path sends `delivery`. The one exception, DOTPE as `self_delivery`, is on PG `release` only; `master` sends `delivery` to everyone (2026-12-25). Self-delivery POSes (`JFL`, `EATCLUB`) are not signalled through this field.
+- Self-delivery POSes can also get `orderInfo.deliveryCharge` (`total`, `value`, `tax`) when the brand or restaurant owns the delivery fee. It is then included in `orderInfo.total`. They also get the full delivery address. Other partners get neither.
 
 
 
@@ -341,7 +355,8 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 - Inbound struct reads `orderId`, `status`, `restaurantId`, `restaurantDetails`, `reason`, `metadata`.
 - `restId` is silently dropped. Use `restaurantId`.
 - Auto-accept flag: `metadata.isAutoAccepted` (boolean).
-- Hard check in the handler: non-empty `orderId`.
+- Hard check in the handler: non-empty `orderId` **and** `status`. Otherwise 400 "Missing required fields: orderId, status" (2026-12-25; earlier only `orderId` was checked).
+- Self-delivery POSes (`JFL`, `EATCLUB`) also send rider statuses here (`RIDER_ASSIGNED`, `RIDER_AT_STORE`, `OUT_FOR_DELIVERY`, `REACHED_DROP_LOCATION`, `DELIVERED`). `RIDER_ASSIGNED` needs `riderDetails.name` and `riderDetails.phone`, else 400 "riderDetails must include name and phone when status is RIDER_ASSIGNED". Other partners must not send rider statuses.
 
 
 
@@ -362,7 +377,7 @@ Checked in `internal/validation/menu/menu.go` and `internal/constants/constants.
 
 ### GT-E4 `OMITTED` Unknown status strings are accepted and written onto the order
 
-- `resolveNonAcceptStatusUpdate` special-cases only a few values. Other strings (typos, `CUSTOMER_CANCELLED` from the partner) are written as the order status with an empty event type.
+- `resolveNonAcceptStatusUpdate` special-cases only a few values. Other non-empty strings (typos, `CUSTOMER_CANCELLED` from the partner) are written as the order status with an empty event type. Still true on OMS `release` 2026-12-25. An empty status is now rejected (GT-E1).
 
 
 
@@ -374,6 +389,8 @@ Allowed only when (`restaurant_cancel_post_accept_service.go` / toggle `rxCancel
 2. Partner POS is in `enabledPoses` (or list contains `ALL`).
 3. No `FOOD_READY` event exists.
 4. Order status is `RESTAURANT_ACCEPTED`, `RIDER_ASSIGNED` or `RIDER_AT_STORE`.
+
+Self-delivery orders (`JFL`, `EATCLUB`) skip conditions 3 and 4 (OMS `release`, 2026-12-25); 1 and 2 still apply.
 
 Otherwise HTTP 400 `order_invalid_state`. Catalog: when allowed, cancel becomes an **ABORTED** order with refund. Items 1–2 are `CONFIG_DRIVEN`.
 
@@ -465,7 +482,7 @@ Do not state values for: base URLs / environments, timeouts, retry counts, accep
 
 ### GT-G4 `CATALOG` What the bot must not leak from the PG service card
 
-- The PG card lists open risks and some routes with no in-service auth (including `/api/v1/pos-config/*` and `GET /api/v1/menu-logs`). Those are internal engineering concerns. Never describe unauthenticated internal routes, decrypted credential behaviour, or catalog open risks to partners. Escalate security reports without explaining exploit paths.
+- The PG card lists open risks and some routes with no in-service auth (including `/api/v1/pos-config/*` and `GET /api/v1/menu-logs`). The 2026-12-18 card adds internal JFL-only promo and serviceability-callback routes to that set. Those are internal engineering concerns. Never describe unauthenticated internal routes, decrypted credential behaviour, or catalog open risks to partners. Escalate security reports without explaining exploit paths.
 
 
 
@@ -479,12 +496,12 @@ Do not state values for: base URLs / environments, timeouts, retry counts, accep
 
 ### GT-H1 `PLANNED` Takeaway (customer pickup) orders are not sent to POS partners
 
-- Ownly Takeaway (the customer collects the order, no rider) is being built: plans in `ownly-documentation/tech/plans/ownly-takeaway/`, M1 is a Bangalore pilot. As of 2026-12-18 the M1 pieces are built on unmerged branches: order create (F9), partner-app takeaway cards and Mark Ready (F12), Ready push and support actions (F15), customer pickup confirm and auto-close (F16). The run reports say the branches are not ready for pull requests, and `oms-feature-gate/TAKEAWAY` must stay off in production. Local OMS `master` @ `23dfd5b3` has no takeaway orders.
-- So in M1 only outlets on the Ownly partner app can take takeaway orders: sending them to third-party POS partners (F14, below) is not in M1.
+- Ownly Takeaway (the customer collects the order, no rider) is being built: plans in `ownly-documentation/tech/plans/ownly-takeaway/`, M1 is a Bangalore pilot. Changed 2026-12-25: the takeaway code is now merged to OMS `release` (@ `a1278503`), not only on feature branches. It is gated by config-manager `oms-feature-gate` / `feature=TAKEAWAY`, which limits it to Bangalore and named pilot customers and fails closed. Whether it is switched on in production is not known (Ops 0).
+- **POS partners are not affected.** OMS `docs/features/takeaway-order.md` states that pos-gateway gets no takeaway signal, that only outlets on Ownly's own POS can be takeaway-enabled, and that OMS does not send those orders to pos-gateway.
 - Sending takeaway orders to POS partners is feature **F14**, release **Debt**, a placeholder **not in M1**. Still open: which POS partners qualify and how the takeaway order type reaches the POS. The PRD says only POS partners that can mark food ready and show a takeaway order type will be eligible; outlets on other POS partners cannot enable takeaway.
-- Planned design, not live: for takeaway, `FOOD_READY` (Mark Ready) becomes a real step before handover; Delivered is set by the customer or auto-marked and reuses the existing "notify POS gateway" step; no rider status is sent; the masked customer phone goes to the POS exactly as for delivery.
-- F15 adds an ownership check to OMS food-ready (403 `order_not_owned_by_restaurant`) for **takeaway orders only**, and an empty `restaurantId` is still accepted. Delivery Mark Ready, including a POS `FOOD_READY` relayed by PG (GT-E3), is unchanged.
-- Code today: the unified generic contract has no takeaway order type (`deliveryMode` is `delivery`, or `self_delivery` for DOTPE; GT-D6). Some provider transformers on PG `master` (UrbanPiper, KFC) already map an order type of `takeaway` to the provider's pickup mode, but nothing upstream sends one.
+- Planned design for POS partners, not live: for takeaway, `FOOD_READY` (Mark Ready) becomes a real step before handover; Delivered is set by the customer or auto-marked and reuses the existing "notify POS gateway" step; no rider status is sent; the masked customer phone goes to the POS exactly as for delivery.
+- F15 (now on OMS `release`) adds an ownership check to OMS food-ready (403 `order_not_owned_by_restaurant`) for **takeaway orders only**, and an empty `restaurantId` is still accepted. Delivery Mark Ready, including a POS `FOOD_READY` relayed by PG (GT-E3), is unchanged.
+- Code today: the unified generic contract has no takeaway order type (GT-D6). Some provider transformers (UrbanPiper, KFC) already map an order type of `takeaway` to the provider's pickup mode, but nothing upstream sends one.
 - Bot: say POS integrations receive delivery orders only today and takeaway is not on the POS contract. Do not tell partners to build for it, name a field, or promise a date or eligibility. Hand off interest as a roadmap question (escalation rule 8).
 
 
@@ -499,15 +516,16 @@ Do not state values for: base URLs / environments, timeouts, retry counts, accep
 | Entry              | Source        | Symbol or file to search                                                                               |
 | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------ |
 | GT-S1, S2          | ownly-docs    | PG / OMS / RS / IC / restaurant-app-api / profiles-dashboard cards; `taxonomy/proposed/pos-gateway.md`; restaurant-app journeys |
-| GT-A6              | ownly-docs    | RS card toggle `onHold.enabled`, runbook "Restaurants stay ON_HOLD"; `lifecycle_helper.go#ReevaluateOnHoldRestaurants` |
+| GT-A6              | RS + ownly-docs | `OnHoldConfig`, `RestaurantStatusOnHold`; RS card toggle `onHold.enabled`, runbook "Restaurants stay ON_HOLD" |
 | GT-A1              | PG + catalog  | `getXConsumerUserName` (`handler/helper.go`); PG card "Does not authenticate POS callers"              |
 | GT-A3, A5          | PG + catalog  | `internal/configadmin`, `internal/posclients/unified`, `resolveAdapter`, `IsRestaurantUpdateBlocked`   |
 | GT-B1–B5, B9       | PG + catalog  | menu route, `validation/menu/menu.go`, `menu_logs`, `enableConsumers`, `command.restaurant.push_menu`  |
 | GT-B6, B7, C1–C5   | RS            | `normalizeTaxInclusivePrices`, `UpdateRestaurantStatus`, `InventorySchedulingEligiblePoses`, `FormatNextAvailableAtMessage` |
+| GT-D4              | PG            | `transformers/item_discount.go`, `TransformUnifiedIdsIntoPosOrderProviderIds` (`transformers/unified.go`) |
 | GT-D1, D2, D5, D6  | PG            | `TransformOrder`, `types/orders/pos-unified-order.go`                                                  |
 | GT-D3, D7–D10, E3–E6 | OMS + catalog | `place_order_service.go`, `restaurant_cancel_post_accept_service.go`, OMS/PG README Depends on / toggles |
 | GT-E1, E2, E7      | PG            | `types/common/order-status.go`, order-status handler                                                   |
 | GT-F1–F3           | OMS           | `rider_status_service.go`, `customer_cancellation_service.go`                                          |
 | GT-F4, F5          | PG + IC + catalog | `validation/contact/contact.go`; `brand_orders_policy.go`; IC call-mask APIs; feature-toggles index |
 | GT-G4              | ownly-docs    | PG card Guardrails / Open risks — do not ingest into partner answers                                   |
-| GT-H1              | ownly-docs + PG | `tech/plans/ownly-takeaway/` (`features.json` F14, `inventory.md` A27, `m1-01-f2-spike-status-mapping/decision.md`, F9 `run-report.md`); PG `transformFulfillmentMode` |
+| GT-H1              | ownly-docs + OMS + PG | OMS `release` `docs/features/takeaway-order.md`, `takeaway-rollout.md`; `tech/plans/ownly-takeaway/` (`features.json` F14, `inventory.md` A27, `m1-01-f2-spike-status-mapping/decision.md`, F9 `run-report.md`); PG `transformFulfillmentMode` |

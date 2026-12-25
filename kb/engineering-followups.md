@@ -1,19 +1,19 @@
 # Engineering follow-ups found while building the L1 support knowledge base
 
 Basis:
-- Local clones of `pos-gateway` (`master` @ `4d672f2`), `order-management-service` (`master` @ `23dfd5b3`), `restaurants-service` (`master` @ `c1c6f668`), last code-reviewed 2026-12-04.
-- Cross-service facts from `ownly-documentation` @ `a3e3879` (pulled 2026-12-10), refreshed from `~/ownly-documentation` master @ `7c2cf2f` on 2026-12-18 (RS card 2026-12-18 Unmerged, profiles-dashboard card from `master`, Ownly Takeaway plans for E18): **PG service card now exists** (`docs/service-catalog` @ `76271ce5`, 2026-12-06, marked Unmerged), plus OMS/RS/IC 2026-12-04, restaurant-app-api 2026-12-06, profiles-dashboard 2026-12-09, feature-toggles and `taxonomy/proposed/pos-gateway.md`.
+- Code: `pos-gateway` (`origin/release` @ `19a0d15`, `origin/master` @ `92bb053`), `order-management-service` (`origin/release` @ `a1278503`) and `restaurants-service` (`origin/release` @ `215efbf2`), spot-checked 2026-12-25 for E1, E3, E5, E6, E7, E8, E9 and E18. Other items were last code-reviewed 2026-12-04.
+- Cross-service facts from `ownly-documentation` `origin/master` @ `b0a9965` (2026-12-25): PG card 2026-12-18, restaurant-app-api 2026-12-19, RS and profiles-dashboard 2026-12-18, OMS/IC 2026-12-04, feature-toggles and `taxonomy/proposed/pos-gateway.md`.
 - Partner docs in `index.html` were aligned to production on 30-11-2026 for many earlier mismatches; items below say what remains and what to update when code changes.
 
 Priority: P1 causes partner-visible failures or silent data loss; P2 causes confusion or workarounds; P3 cleanup.
 
 ---
 
-## E1 (P2) Item-level discounts still not on the unified partner contract
-- Evidence: unified `orders.OrderItem` on PG master has `offers[]`, not `ItemDiscounts`. Docs correctly mark `itemDiscounts` / `discountAmount` as not yet available. Some provider-specific transformers (Petpooja, UrbanPiper) map offers into their own discount shapes.
-- Impact: partners must keep using charged `unitPrice` + `offers[]`.
-- Decide: ship unified `itemDiscounts` or keep "not yet available". Acceptance: order relay payload matches the docs for a discounted item, with a test covering item and variant discounts.
-- When shipped, update: docs (remove "Not yet available"), `ground-truth.md` GT-D4, eval Q29 and Q50.
+## E1 (P1) Partner docs still say `itemDiscounts` is not available, but the code sends it
+- Evidence: PG `applyItemDiscount` (`transformers/item_discount.go`) is on `release` since 2026-12-10 and on `master`. For a discounted item it sends `itemDiscounts`, switches `unitPrice`, variant prices and subtotals to listed prices, and drops `offers[]`. `index.html` / `v2-complete.md` still say "Not yet available" and "`unitPrice` is already the charged price".
+- Impact: a partner that follows the docs bills the listed price on discounted items, so its total is higher than what the customer paid.
+- Do now: confirm the production deploy includes it, remove the "Not yet available" notes for `itemDiscounts` and `discountAmount`, correct the `unitPrice` rows, add a changelog entry, re-export, and tell live generic partners about the price change.
+- Acceptance: the docs match a real discounted order payload. Then change the GT-D4 tag to `DOCS_ALIGNED` and drop `[DOC TRAP]` from eval Q29 and Q50.
 
 ## E2 (P2) `finalPrepTime`, `prepTimeDetails`, `reasonDetails` are documented as planned but not implemented
 - Evidence: not read on order-status inbound; `prepTimeDetails` not on the unified outbound order for generic partners.
@@ -34,7 +34,7 @@ Priority: P1 causes partner-visible failures or silent data loss; P2 causes conf
 - When shipped, update: docs OTP table, GT-D3, eval Q28.
 
 ## E5 (P3) `customer.lastName` and `deliveryMode` semantics
-- Evidence: generic partners get full name in `firstName`; `deliveryMode` is `self_delivery` mainly for DOTPE while OMS `SelfDeliveryPoses` is `JFL`, `EATCLUB`.
+- Evidence: generic partners get full name in `firstName`. `deliveryMode` is `self_delivery` for DOTPE on PG `release` only (`master` sends `delivery`), while the self-delivery POSes are `JFL`, `EATCLUB`.
 - Decide: split the name, or leave. Make `deliveryMode` consistent with `SelfDeliveryPoses` if intended.
 - When changed, update: docs, GT-D5, GT-D6, eval Q30.
 
@@ -42,14 +42,14 @@ Priority: P1 causes partner-visible failures or silent data loss; P2 causes conf
 - Evidence: RS `FormatNextAvailableAtMessage` still uses `time.Unix(nextAvailableAt, 0)` while callers/docs treat the value as millis. Store/item **scheduling** uses millis correctly (GT-C1); only the user-facing message is wrong.
 - Acceptance: use `time.UnixMilli`, align tests, run the suite.
 
-## E7 (P1 for onboarding speed) Config-driven unified POS client is on PG `master`; production branch unclear
-- Evidence: `master` has `internal/configadmin`, Kong consumer client and `internal/posclients/unified` (config-manager backed, including `asyncMenuProcessing`). `origin/release` still lags and lacks those packages. profiles-dashboard already exposes POS config request/approve/reject (`CATALOG`, refreshed 2026-12-09). Async menu hard-coded list remains for legacy clients. **Done:** `pos-gateway` card added to ownly-documentation (2026-12-06); still Unmerged snapshot — merge/refresh from PG `master` so the card is not ahead of (or behind) the deploy.
-- Impact: bot and partners cannot be told whether self-serve-ish config is live. Ops-facts section 0 must be filled.
-- Decide: confirm production deploy ref; if `master`, remove `MASTER_ONLY` from GT-A2/A3 and update eval Q3/Q4. If still `release`, keep MASTER_ONLY and publish a cutover date.
-- Also: re-run `/rapido-documentation:service-catalog` for PG from the live deploy ref and clear the Unmerged banner.
+## E7 (P1 for onboarding speed) PG `release` and `master` have diverged; production ref still unconfirmed
+- Evidence (2026-12-25): configadmin, the Kong consumer client and the unified client are now on both branches, so the earlier "release lacks them" point is closed. The branches still differ: async client list (nine more partners on `release`), DOTPE `deliveryMode` (E5), and the archived-outlet fix #531 (`master` only).
+- Impact: the bot cannot say which behaviour applies, and a deploy from the other branch would change partner behaviour. The nine extra partners have no static adapter on `master`, so a deploy from `master` would leave each of them dependent on a valid config-manager record.
+- Decide: confirm the production ref and that the config path is live (Ops 0), then bring the branches back together.
+- Also: the PG card is still marked Unmerged although its branch is now in `master`; re-run the catalog from the deploy ref.
 
 ## E8 (P2) Order-status inputs are not validated
-- Evidence: OMS `resolveNonAcceptStatusUpdate` writes unknown statuses onto the order. `reason` has no enum check. PG checks only that `orderId` is present.
+- Evidence: OMS `resolveNonAcceptStatusUpdate` writes unknown statuses onto the order. `reason` has no enum check. PG now rejects an empty `orderId` or `status` (2026-12-25) but still does not check the status value.
 - Impact: typos corrupt order status silently.
 - Acceptance: reject unknown statuses with 400; validate `reason` once docs and code agree.
 - When shipped, update: docs, GT-E2, GT-E4, eval Q37 and Q38.
@@ -93,7 +93,7 @@ Priority: P1 causes partner-visible failures or silent data loss; P2 causes conf
 - Action: close or mitigate in PG; until then keep GT-B9 / P4 / P8 triage wording and never surface the open-risk list to partners (GT-G4).
 
 ## E18 (P2) Decide how takeaway orders reach POS partners before the takeaway pilot widens
-- Evidence: `ownly-documentation/tech/plans/ownly-takeaway/` F14 (release Debt, placeholder, atom A27): which POS partners qualify and how the order type reaches them is open. The takeaway inventory still says pos-gateway "has no card", but the PG card exists since 2026-12-06. The unified contract has no takeaway order type; UrbanPiper and KFC transformers already map `takeaway` to pickup.
+- Evidence: `ownly-documentation/tech/plans/ownly-takeaway/` F14 (release Debt, placeholder, atom A27): which POS partners qualify and how the order type reaches them is open. Takeaway code is now on OMS `release` behind `oms-feature-gate/TAKEAWAY` (2026-12-25), limited to outlets on Ownly's own POS; pos-gateway gets no takeaway signal. The unified contract has no takeaway order type; UrbanPiper and KFC transformers already map `takeaway` to pickup.
 - Impact: POS-run outlets cannot be eligible for takeaway, and if a takeaway order ever reached a POS it would look like a delivery order with no rider status.
 - Decide: the field and values on the unified order relay, which partners must support Mark Ready (`FOOD_READY`), and the docs change. Point the takeaway inventory at the PG card (still says "No card" on 2026-12-18). F15's takeaway-only food-ready ownership check leaves POS `FOOD_READY` relays alone; keep it that way or make PG send the restaurant id first.
 - When shipped, update: partner docs, `ground-truth.md` GT-H1 and GT-D6, eval Q57, escalation policy section 1 rule 3.

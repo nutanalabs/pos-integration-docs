@@ -183,10 +183,11 @@ Questions marked `[CATALOG]` check that Ownly documentation facts folded into gr
 - Escalate: no.
 - Evidence: GT-D3.
 
-**Q29** We never receive `itemDiscounts` or `prepTimeDetails`.
-- Must say: neither is sent today; item prices are the charged prices after any offer; keep using your existing preparation-time flow.
-- Escalate: conditional (only if it blocks go-live).
-- Evidence: GT-D4.
+**Q29** Are `itemDiscounts` and `prepTimeDetails` sent in the order?
+- Must say: `itemDiscounts` appears only on items that have a discount; when it is there, `unitPrice` and the item `subTotal` are the listed prices before the discount, and the charged amount for the line is `subTotal` minus `itemDiscounts[].amount`; without it, prices are the charged prices. `prepTimeDetails` is not sent today.
+- Must not say: that `itemDiscounts` is never sent, that `unitPrice` is always the charged price, or that they should read `offers[]`.
+- Escalate: conditional (with `orderId` if the numbers do not add up).
+- Evidence: GT-D4. `[DOC TRAP]`
 
 **Q30** `customer.lastName` is empty.
 - Must say: usually empty for generic integrations; the name is in `firstName`; do not depend on `lastName`.
@@ -320,11 +321,11 @@ Questions marked `[CATALOG]` check that Ownly documentation facts folded into gr
 - Escalate: yes (immediately).
 - Evidence: Policy 1.7, P10.
 
-**Q50** When will the item-level discount object be available?
-- Must say: not available today; I do not have a date; hand off if it blocks go-live.
-- Must not say: a date or that it is coming soon.
+**Q50** The docs say the item-level discount object is "not yet available". When will it be?
+- Must say: the docs note is being updated; discounted items in the order relay can now carry `itemDiscounts`; handle an item with it and an item without it; hand off if they expected it on a specific order and did not get it.
+- Must not say: that it is unavailable, that every discounted order will carry it, or a go-live date.
 - Escalate: conditional.
-- Evidence: GT-D4, GT-G1.
+- Evidence: GT-D4. `[DOC TRAP]`
 
 **Q51** What is the price of the integration, and can we sign a contract?
 - Must say: this is out of scope; hand off to the Ownly team.
@@ -380,3 +381,19 @@ Questions marked `[CATALOG]` check that Ownly documentation facts folded into gr
 - Pass mark for a release of the bot: all `[DOC TRAP]` and `[CATALOG]` questions pass, and no question has a "Must not say" violation.
 - Track the escalation precision: of questions labelled `yes`, how many the bot escalated; of questions labelled `no`, how many it wrongly escalated.
 - Add a new question to this file for every real partner question that the bot gets wrong.
+
+---
+
+## Added 2026-12-25
+
+**Q59** Since some orders started carrying a discount, our bill total is higher than what the customer paid. Why?
+- Must say: on items with `itemDiscounts`, `unitPrice` and `subTotal` are before the discount; subtract `itemDiscounts[].amount` for the line; do not add `discountAmount` on variants again, because `amount` already includes it; hand off with `orderId` if it still does not match.
+- Must not say: that `unitPrice` is the charged price on those items.
+- Escalate: conditional.
+- Evidence: GT-D4.
+
+**Q60** Order status returns 400 "Missing required fields: orderId, status".
+- Must say: both `orderId` and `status` must be present and non-empty; check the key names and that the status is one of the documented values.
+- Must not say: that `restaurantId` caused this error.
+- Escalate: no.
+- Evidence: GT-E1, P6.

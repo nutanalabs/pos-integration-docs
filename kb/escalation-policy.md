@@ -69,7 +69,7 @@ Each playbook is a short decision list. Use it before escalating.
 3. If they expect an item to come back in stock by itself: auto-restock from `nextAvailableAt` only applies to PETPOOJA, OWNLY, KFC, PIZZAHUT, DIGITORY; others must send `inStock: true`. Confirm with Ops 6 if unsure.
 
 ### P6 Order status call rejected or the status looks wrong (GT-E1 to GT-E5)
-1. Check the key names: `orderId`, `status`, `restaurantId` (not `restId`), optional `metadata.isAutoAccepted`.
+1. Check the key names: `orderId`, `status`, `restaurantId` (not `restId`), optional `metadata.isAutoAccepted`. A 400 "Missing required fields: orderId, status" means one of those two is missing or empty.
 2. Check the status string is exactly one of the documented values. Unknown values are accepted and written onto the order, which is a common cause of odd statuses.
 3. If they tried `RESTAURANT_CANCELLED` after accepting: walk the four conditions in GT-E5. When allowed, Ownly aborts the order (with refund). If conditions 3 and 4 hold, escalate for the allowlist and flag check.
 4. `order_invalid_state` on an order that is already completed or cancelled is expected.
@@ -83,7 +83,7 @@ Each playbook is a short decision list. Use it before escalating.
 1. Order not received: ask whether the partner endpoint returned 2xx, and whether it responded quickly. Escalate with `orderId` and time; the bot cannot see delivery logs. Placement failure on Ownly becomes `ORDER_FAILED`.
 2. Duplicate orders: explain Ownly can resend an order if the first attempt fails or times out, so the partner must handle a repeated `orderId` safely. Escalate if they also saw a 2xx on the first call.
 3. `amountPaid` is 0: this is currently always 0 on the unified contract; tell them to use `orderInfo.total` (GT-D2).
-4. Item discounts: item prices are the charged prices after any offer; `itemDiscounts` is not sent (GT-D4).
+4. Item discounts: if an item has `itemDiscounts`, its `unitPrice` and `subTotal` are before the discount, and the charged line amount is `subTotal` − `itemDiscounts[].amount`. Without `itemDiscounts`, prices are the charged prices (GT-D4). The docs still say otherwise.
 5. Customer-cancel notifications: treat as idempotent; Ownly may re-notify on retries (GT-F3).
 
 ### P9 Customer phone is empty or masked (GT-D7, GT-F4)
@@ -96,7 +96,7 @@ Each playbook is a short decision list. Use it before escalating.
 3. Escalate for key issuance or rotation. The bot cannot issue or rotate keys.
 
 ### P11 Fields the docs mark as not yet available (GT-D2 to GT-D4, GT-E2)
-`itemDiscounts`, `discountAmount`, `prepTimeDetails`, `finalPrepTime`, `reasonDetails`, `otp.drop`: tell the partner these are not available today and not to depend on them. Escalate only if they say it blocks go-live.
+`prepTimeDetails`, `finalPrepTime`, `reasonDetails`, `otp.drop`: tell the partner these are not available today and not to depend on them. Escalate only if they say it blocks go-live. `itemDiscounts` and `discountAmount` are still labelled "not yet available" in the docs but are now in the order relay code: use P8 step 4 instead.
 
 ### P12 Soft / hard expiry questions (GT-D10, Ops 5)
 1. Do not quote minutes. Soft expiry (support ticket / wait) and hard expiry are config-driven.
